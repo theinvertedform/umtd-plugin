@@ -53,4 +53,21 @@ return array(
 		    'assign_terms' => 'edit_posts',
 		),
 	),
+
+	// Subjects: a controlled, nested vocabulary seeded by the client plugin
+	// (e.g. LCSH, with the authority ID as term meta). Editors assign terms;
+	// only admins add or change them, so the vocabulary stays controlled.
+	'umtd_subject' => array(
+		'enabled'      => true,
+		'plural'       => 'Subjects',
+		'singular'     => 'Subject',
+		'hierarchical' => true,
+		'post_types'   => array( 'umtd_works' ),
+		'capabilities' => array(
+		    'manage_terms' => 'manage_options',
+		    'edit_terms'   => 'manage_options',
+		    'delete_terms' => 'manage_options',
+		    'assign_terms' => 'edit_posts',
+		),
+	),
 );

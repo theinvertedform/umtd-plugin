@@ -221,6 +221,8 @@ CREATE TABLE umtd_event_works (
 
 Many-to-many: one Work → many attachments; one attachment → many Works.
 
+Read via `umtd_get_work_media( $work_post_id )` in `includes/db.php` (attachment IDs in `sort_order`); `umtd_get_work()` returns them as `media`, and `single-umtd_works.php` links PDFs. No admin UI writes rows yet — they are inserted directly (e.g. via `wp eval-file`).
+
 ```sql
 CREATE TABLE umtd_work_media (
     work_id         BIGINT UNSIGNED NOT NULL,

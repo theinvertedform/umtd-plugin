@@ -290,6 +290,27 @@ function umtd_get_event_works( $event_post_id ) {
 }
 
 /**
+ * Retrieve the attachment IDs for a work (files, images), in sort order.
+ *
+ * Reads from umtd_work_media joined to umtd_works.
+ *
+ * @param int $work_post_id  WordPress post ID of the work.
+ * @return int[]
+ */
+function umtd_get_work_media( $work_post_id ) {
+    global $wpdb;
+
+    return array_map( 'intval', $wpdb->get_col( $wpdb->prepare(
+        "SELECT wm.attachment_id
+         FROM {$wpdb->prefix}umtd_work_media wm
+         JOIN {$wpdb->prefix}umtd_works w ON w.id = wm.work_id
+         WHERE w.post_id = %d
+         ORDER BY wm.sort_order ASC",
+        $work_post_id
+    ) ) );
+}
+
+/**
  * Get the umtd_agents.id for a given WordPress post ID.
  *
  * Used by save intercepts to resolve the FK before inserting into junction
@@ -417,6 +438,10 @@ function umtd_get_work( $post_id ) {
 
         // Description
         'description' => umtd_get_field( 'description', $post_id ),
+
+        // Relations
+        'related_works' => get_field( 'related_works', $post_id ) ?: array(),
+        'media'         => umtd_get_work_media( $post_id ),
     );
 
     // Per-type extension fields — only load the block that matches.
