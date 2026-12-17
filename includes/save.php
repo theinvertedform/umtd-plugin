@@ -196,6 +196,31 @@ add_action( 'acf/save_post', function( $post_id ) {
 }, 20 );
 
 /**
+ * Agent slugs follow name_display, in reading order: 'alix-strachey', not
+ * the sort-form title's 'strachey-alix'. Hooks the meta write, so ACF saves,
+ * update_field() and importers all pass through it.
+ *
+ * @param int    $meta_id    Meta ID.
+ * @param int    $post_id    WordPress post ID.
+ * @param string $meta_key   Meta key.
+ * @param mixed  $meta_value Meta value.
+ */
+function umtd_agent_slug_from_display_name( $meta_id, $post_id, $meta_key, $meta_value ) {
+    if ( 'name_display' !== $meta_key || 'umtd_agents' !== get_post_type( $post_id ) || ! is_string( $meta_value ) ) {
+        return;
+    }
+
+    $slug = sanitize_title( $meta_value );
+    if ( '' === $slug || get_post_field( 'post_name', $post_id ) === $slug ) {
+        return;
+    }
+
+    wp_update_post( array( 'ID' => $post_id, 'post_name' => $slug ) );
+}
+add_action( 'added_post_meta',   'umtd_agent_slug_from_display_name', 10, 4 );
+add_action( 'updated_post_meta', 'umtd_agent_slug_from_display_name', 10, 4 );
+
+/**
  * Intercept ACF save for umtd_events.
  *
  * Writes scalar event fields to wp_umtd_events. Creates or updates row

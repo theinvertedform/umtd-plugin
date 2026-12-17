@@ -37,10 +37,10 @@ return array(
 			'de' => 'werke',
 		),
 		'umtd_agents' => array(
-			'en' => 'artists',
-			'fr' => 'artistes',
-			'es' => 'artistas',
-			'de' => 'kunstler',
+			'en' => 'agents',
+			'fr' => 'agents',
+			'es' => 'agentes',
+			'de' => 'akteure',
 		),
 		'umtd_events' => array(
 			'en' => 'events',
