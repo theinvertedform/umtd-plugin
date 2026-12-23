@@ -29,14 +29,21 @@ $umtd_admin_script_post_types = array(
 	'umtd_works',
 );
 
-add_action( 'init', function() {
-    remove_post_type_support( 'attachment', 'title' );
-}, 99 );
+add_action(
+	'init',
+	function () {
+		remove_post_type_support( 'attachment', 'title' );
+	},
+	99
+);
 
-add_action( 'admin_menu', function() {
-    remove_meta_box( 'tagsdiv-umtd_medium', 'umtd_works', 'side' );
-    remove_meta_box( 'umtd_event_typediv', 'umtd_events', 'side' );
-} );
+add_action(
+	'admin_menu',
+	function () {
+		remove_meta_box( 'tagsdiv-umtd_medium', 'umtd_works', 'side' );
+		remove_meta_box( 'umtd_event_typediv', 'umtd_events', 'side' );
+	}
+);
 
 /**
  * Sync post title and slug from ACF name fields on save.
@@ -90,11 +97,13 @@ function umtd_sync_agent_title( $post_id ) {
 	// Temporarily unhook to prevent infinite recursion via wp_update_post → save_post → acf/save_post.
 	remove_action( 'acf/save_post', 'umtd_sync_agent_title', 20 );
 
-	wp_update_post( array(
-		'ID'         => $post_id,
-		'post_title' => $title,
-		'post_name'  => sanitize_title( $title ),
-	) );
+	wp_update_post(
+		array(
+			'ID'         => $post_id,
+			'post_title' => $title,
+			'post_name'  => sanitize_title( $title ),
+		)
+	);
 
 	add_action( 'acf/save_post', 'umtd_sync_agent_title', 20 );
 }
@@ -124,7 +133,7 @@ function umtd_enqueue_admin_scripts( $hook ) {
 
 	wp_enqueue_script(
 		'umtd-admin-fields',
-		plugin_dir_url( dirname( __FILE__ ) ) . 'assets/js/admin-fields.js',
+		plugin_dir_url( __DIR__ ) . 'assets/js/admin-fields.js',
 		array( 'jquery' ),
 		UMTD_VERSION,
 		true
@@ -132,19 +141,22 @@ function umtd_enqueue_admin_scripts( $hook ) {
 }
 
 
-add_filter( 'attachment_fields_to_edit', function( $form_fields, $post ) {
-    // Remove caption and description entirely
-    unset( $form_fields['post_excerpt'] );
-    unset( $form_fields['post_content'] );
+add_filter(
+	'attachment_fields_to_edit',
+	function ( $form_fields, $post ) {
+		// Remove caption and description entirely
+		unset( $form_fields['post_excerpt'] );
+		unset( $form_fields['post_content'] );
 
-    // Make alt text read-only
-    if ( isset( $form_fields['image-alt'] ) ) {
-        $alt = get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
-        $form_fields['image-alt']['input'] = 'html';
-        $form_fields['image-alt']['html'] = '<input type="text" readonly value="' . esc_attr( $alt ) . '" style="background:#f0f0f0;cursor:default;" />';
-    }
+		// Make alt text read-only
+		if ( isset( $form_fields['image-alt'] ) ) {
+			$alt                               = get_post_meta( $post->ID, '_wp_attachment_image_alt', true );
+			$form_fields['image-alt']['input'] = 'html';
+			$form_fields['image-alt']['html']  = '<input type="text" readonly value="' . esc_attr( $alt ) . '" style="background:#f0f0f0;cursor:default;" />';
+		}
 
-    return $form_fields;
-}, 10, 2 );
-
-
+		return $form_fields;
+	},
+	10,
+	2
+);

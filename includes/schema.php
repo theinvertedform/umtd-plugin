@@ -47,14 +47,14 @@ function umtd_output_visual_artwork_schema() {
 
 	$post_id = get_the_ID();
 
-	$schema = [
+	$schema = array(
 		'@context'    => 'https://schema.org',
 		'@type'       => 'VisualArtwork',
 		'name'        => get_the_title( $post_id ),
 		'url'         => get_permalink( $post_id ),
 		'artMedium'   => get_field( 'medium', $post_id ),
 		'dateCreated' => get_field( 'date_display', $post_id ),
-	];
+	);
 
 	$dimensions = get_field( 'dimensions', $post_id );
 	if ( $dimensions ) {
@@ -63,17 +63,17 @@ function umtd_output_visual_artwork_schema() {
 
 	$agents = get_field( 'agent', $post_id );
 	if ( $agents ) {
-		$creators   = [];
-		$agent_list = is_array( $agents ) ? $agents : [ $agents ];
+		$creators   = array();
+		$agent_list = is_array( $agents ) ? $agents : array( $agents );
 
 		foreach ( $agent_list as $agent ) {
 			$agent_id   = is_object( $agent ) ? $agent->ID : $agent;
 			$agent_type = get_field( 'agent_type', $agent_id );
 
-			$creator = [
+			$creator = array(
 				'@type' => ( 'organization' === $agent_type ) ? 'Organization' : 'Person',
 				'name'  => get_field( 'name_display', $agent_id ),
-			];
+			);
 
 			if ( $bio = get_field( 'biography', $agent_id ) ) {
 				$creator['description'] = wp_strip_all_tags( $bio );
@@ -85,7 +85,7 @@ function umtd_output_visual_artwork_schema() {
 
 			// Build sameAs from Wikidata and ULAN identifiers.
 			// wikidata_id may be stored with or without 'Q' prefix — normalise to full ID.
-			$same_as = [];
+			$same_as = array();
 			if ( $wikidata = get_field( 'wikidata_id', $agent_id ) ) {
 				$q_id      = ( strpos( $wikidata, 'Q' ) === 0 ) ? $wikidata : 'Q' . $wikidata;
 				$same_as[] = 'https://www.wikidata.org/wiki/' . $q_id;
@@ -104,18 +104,27 @@ function umtd_output_visual_artwork_schema() {
 				}
 
 				if ( $pob = get_field( 'place_of_birth', $agent_id ) ) {
-					$creator['birthPlace'] = [ '@type' => 'Place', 'name' => $pob ];
+					$creator['birthPlace'] = array(
+						'@type' => 'Place',
+						'name'  => $pob,
+					);
 				}
 
 				if ( $nationality = get_field( 'country', $agent_id ) ) {
-					$creator['nationality'] = [ '@type' => 'Country', 'name' => $nationality ];
+					$creator['nationality'] = array(
+						'@type' => 'Country',
+						'name'  => $nationality,
+					);
 				}
 			} else {
 				$creator['foundingDate']    = get_field( 'founding_date', $agent_id );
 				$creator['dissolutionDate'] = get_field( 'dissolution_date', $agent_id );
 
 				if ( $loc = get_field( 'org_location', $agent_id ) ) {
-					$creator['location'] = [ '@type' => 'Place', 'name' => $loc ];
+					$creator['location'] = array(
+						'@type' => 'Place',
+						'name'  => $loc,
+					);
 				}
 			}
 

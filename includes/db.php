@@ -43,7 +43,7 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
 /**
@@ -55,49 +55,49 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array
  */
 function umtd_get_table_map() {
-    global $wpdb;
-    return array(
-        'umtd_works' => array(
-            'table'   => $wpdb->prefix . 'umtd_works',
-            'columns' => array(
-                'accession_number',
-                'date_earliest',
-                'date_latest',
-                'date_display',
-                'dimensions_h',
-                'dimensions_w',
-                // dimensions_d — not yet in custom table; requires column
-                // addition in config/tables.php before adding here.
-                'dimensions_unit',
-            ),
-        ),
-        'umtd_agents' => array(
-            'table'   => $wpdb->prefix . 'umtd_agents',
-            'columns' => array(
-                'agent_type',
-                'name_first',
-                'name_last',
-                'name_display',
-                'birth_date',
-                'death_date',
-                'founding_date',
-                'dissolution_date',
-                'wikidata_id',
-                'ulan_id',
-                'website',
-            ),
-        ),
-        'umtd_events' => array(
-            'table'   => $wpdb->prefix . 'umtd_events',
-            'columns' => array(
-                'start_date',
-                'end_date',
-                'organizing_agent_id',
-                'venue_id',
-                'event_link',
-            ),
-        ),
-    );
+	global $wpdb;
+	return array(
+		'umtd_works'  => array(
+			'table'   => $wpdb->prefix . 'umtd_works',
+			'columns' => array(
+				'accession_number',
+				'date_earliest',
+				'date_latest',
+				'date_display',
+				'dimensions_h',
+				'dimensions_w',
+				// dimensions_d — not yet in custom table; requires column
+				// addition in config/tables.php before adding here.
+				'dimensions_unit',
+			),
+		),
+		'umtd_agents' => array(
+			'table'   => $wpdb->prefix . 'umtd_agents',
+			'columns' => array(
+				'agent_type',
+				'name_first',
+				'name_last',
+				'name_display',
+				'birth_date',
+				'death_date',
+				'founding_date',
+				'dissolution_date',
+				'wikidata_id',
+				'ulan_id',
+				'website',
+			),
+		),
+		'umtd_events' => array(
+			'table'   => $wpdb->prefix . 'umtd_events',
+			'columns' => array(
+				'start_date',
+				'end_date',
+				'organizing_agent_id',
+				'venue_id',
+				'event_link',
+			),
+		),
+	);
 }
 
 /**
@@ -125,58 +125,69 @@ function umtd_get_table_map() {
  * @return mixed            Field value, or null if not found.
  */
 function umtd_get_field( $field, $post_id, $lang = null ) {
-    global $wpdb;
-    static $row_cache = array();
+	global $wpdb;
+	static $row_cache = array();
 
-    $post_type = get_post_type( $post_id );
-    $map       = umtd_get_table_map();
+	$post_type = get_post_type( $post_id );
+	$map       = umtd_get_table_map();
 
-    // Translatable fields — check umtd_translations first.
-    $translatable = array( 'title', 'description', 'biography' );
-    if ( in_array( $field, $translatable, true ) ) {
-        $entity_type = str_replace( 'umtd_', '', $post_type ); // 'works' | 'agents' | 'events'
-        $lang        = $lang ?? get_query_var( 'lang' ) ?: 'en';
-        $value       = $wpdb->get_var( $wpdb->prepare(
-            "SELECT value FROM {$wpdb->prefix}umtd_translations
+	// Translatable fields — check umtd_translations first.
+	$translatable = array( 'title', 'description', 'biography' );
+	if ( in_array( $field, $translatable, true ) ) {
+		$entity_type = str_replace( 'umtd_', '', $post_type ); // 'works' | 'agents' | 'events'
+		$lang        = $lang ?? get_query_var( 'lang' ) ?: 'en';
+		$value       = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT value FROM {$wpdb->prefix}umtd_translations
              WHERE entity_type = %s AND entity_id = %d AND field_name = %s AND lang = %s",
-            $entity_type, $post_id, $field, $lang
-        ) );
-        if ( null !== $value ) {
-            return $value;
-        }
-    }
+				$entity_type,
+				$post_id,
+				$field,
+				$lang
+			)
+		);
+		if ( null !== $value ) {
+			return $value;
+		}
+	}
 
-    // Custom entity table — check if field is a column we own.
-    if ( isset( $map[ $post_type ] ) ) {
-        $def = $map[ $post_type ];
-        if ( in_array( $field, $def['columns'], true ) ) {
-            // Serve from static cache if available.
-            if ( ! isset( $row_cache[ $post_id ] ) ) {
-                $row_cache[ $post_id ] = $wpdb->get_row( $wpdb->prepare(
-                    "SELECT * FROM {$def['table']} WHERE post_id = %d",
-                    $post_id
-                ) );
-            }
-            $row = $row_cache[ $post_id ];
-            if ( $row && isset( $row->$field ) ) {
-                return $row->$field;
-            }
-            // Row doesn't exist yet — fall through to get_field().
-        }
-    }
+	// Custom entity table — check if field is a column we own.
+	if ( isset( $map[ $post_type ] ) ) {
+		$def = $map[ $post_type ];
+		if ( in_array( $field, $def['columns'], true ) ) {
+			// Serve from static cache if available.
+			if ( ! isset( $row_cache[ $post_id ] ) ) {
+				$row_cache[ $post_id ] = $wpdb->get_row(
+					$wpdb->prepare(
+						"SELECT * FROM {$def['table']} WHERE post_id = %d",
+						$post_id
+					)
+				);
+			}
+			$row = $row_cache[ $post_id ];
+			if ( $row && isset( $row->$field ) ) {
+				return $row->$field;
+			}
+			// Row doesn't exist yet — fall through to get_field().
+		}
+	}
 
-    // Fallback — field not yet covered by a custom table, or no row exists.
-    if ( function_exists( 'get_field' ) ) {
-        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-            error_log( sprintf(
-                'umtd_get_field fallback: field=%s post_id=%d post_type=%s',
-                $field, $post_id, $post_type
-            ) );
-        }
-        return get_field( $field, $post_id );
-    }
+	// Fallback — field not yet covered by a custom table, or no row exists.
+	if ( function_exists( 'get_field' ) ) {
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log(
+				sprintf(
+					'umtd_get_field fallback: field=%s post_id=%d post_type=%s',
+					$field,
+					$post_id,
+					$post_type
+				)
+			);
+		}
+		return get_field( $field, $post_id );
+	}
 
-    return null;
+	return null;
 }
 
 /**
@@ -197,15 +208,16 @@ function umtd_get_field( $field, $post_id, $lang = null ) {
  * @return array
  */
 function umtd_get_work_agents( $work_post_id, $lang = 'en' ) {
-    global $wpdb;
+	global $wpdb;
 
-    $label_col = 'label_' . $lang;
-    if ( ! in_array( $lang, array( 'en', 'fr' ), true ) ) {
-        $label_col = 'label_en';
-    }
+	$label_col = 'label_' . $lang;
+	if ( ! in_array( $lang, array( 'en', 'fr' ), true ) ) {
+		$label_col = 'label_en';
+	}
 
-    return $wpdb->get_results( $wpdb->prepare(
-        "SELECT
+	return $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT
             wa.sort_order,
             wa.role_id,
             r.slug           AS role_slug,
@@ -221,8 +233,9 @@ function umtd_get_work_agents( $work_post_id, $lang = 'en' ) {
          JOIN {$wpdb->prefix}umtd_works  w ON w.id = wa.work_id
          WHERE w.post_id = %d
          ORDER BY wa.sort_order ASC, r.slug ASC",
-        $work_post_id
-    ) );
+			$work_post_id
+		)
+	);
 }
 
 /**
@@ -243,15 +256,16 @@ function umtd_get_work_agents( $work_post_id, $lang = 'en' ) {
  * @return array
  */
 function umtd_get_event_agents( $event_post_id, $lang = 'en' ) {
-    global $wpdb;
+	global $wpdb;
 
-    $label_col = 'label_' . $lang;
-    if ( ! in_array( $lang, array( 'en', 'fr' ), true ) ) {
-        $label_col = 'label_en';
-    }
+	$label_col = 'label_' . $lang;
+	if ( ! in_array( $lang, array( 'en', 'fr' ), true ) ) {
+		$label_col = 'label_en';
+	}
 
-    return $wpdb->get_results( $wpdb->prepare(
-        "SELECT
+	return $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT
             ea.role_id,
             r.slug           AS role_slug,
             r.$label_col     AS role_label,
@@ -263,8 +277,9 @@ function umtd_get_event_agents( $event_post_id, $lang = 'en' ) {
          JOIN {$wpdb->prefix}umtd_events e ON e.id = ea.event_id
          WHERE e.post_id = %d
          ORDER BY r.slug ASC, a.name_display ASC",
-        $event_post_id
-    ) );
+			$event_post_id
+		)
+	);
 }
 
 /**
@@ -277,16 +292,18 @@ function umtd_get_event_agents( $event_post_id, $lang = 'en' ) {
  * @return array
  */
 function umtd_get_event_works( $event_post_id ) {
-    global $wpdb;
+	global $wpdb;
 
-    return $wpdb->get_results( $wpdb->prepare(
-        "SELECT w.post_id AS work_post_id
+	return $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT w.post_id AS work_post_id
          FROM {$wpdb->prefix}umtd_event_works ew
          JOIN {$wpdb->prefix}umtd_events e ON e.id = ew.event_id
          JOIN {$wpdb->prefix}umtd_works  w ON w.id = ew.work_id
          WHERE e.post_id = %d",
-        $event_post_id
-    ) );
+			$event_post_id
+		)
+	);
 }
 
 /**
@@ -298,16 +315,21 @@ function umtd_get_event_works( $event_post_id ) {
  * @return int[]
  */
 function umtd_get_work_media( $work_post_id ) {
-    global $wpdb;
+	global $wpdb;
 
-    return array_map( 'intval', $wpdb->get_col( $wpdb->prepare(
-        "SELECT wm.attachment_id
+	return array_map(
+		'intval',
+		$wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT wm.attachment_id
          FROM {$wpdb->prefix}umtd_work_media wm
          JOIN {$wpdb->prefix}umtd_works w ON w.id = wm.work_id
          WHERE w.post_id = %d
          ORDER BY wm.sort_order ASC",
-        $work_post_id
-    ) ) );
+				$work_post_id
+			)
+		)
+	);
 }
 
 /**
@@ -321,11 +343,13 @@ function umtd_get_work_media( $work_post_id ) {
  * @return int|null
  */
 function umtd_get_agent_id( $post_id ) {
-    global $wpdb;
-    return $wpdb->get_var( $wpdb->prepare(
-        "SELECT id FROM {$wpdb->prefix}umtd_agents WHERE post_id = %d",
-        $post_id
-    ) );
+	global $wpdb;
+	return $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT id FROM {$wpdb->prefix}umtd_agents WHERE post_id = %d",
+			$post_id
+		)
+	);
 }
 
 /**
@@ -335,11 +359,13 @@ function umtd_get_agent_id( $post_id ) {
  * @return int|null
  */
 function umtd_get_work_id( $post_id ) {
-    global $wpdb;
-    return $wpdb->get_var( $wpdb->prepare(
-        "SELECT id FROM {$wpdb->prefix}umtd_works WHERE post_id = %d",
-        $post_id
-    ) );
+	global $wpdb;
+	return $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT id FROM {$wpdb->prefix}umtd_works WHERE post_id = %d",
+			$post_id
+		)
+	);
 }
 
 /**
@@ -349,11 +375,13 @@ function umtd_get_work_id( $post_id ) {
  * @return int|null
  */
 function umtd_get_event_id( $post_id ) {
-    global $wpdb;
-    return $wpdb->get_var( $wpdb->prepare(
-        "SELECT id FROM {$wpdb->prefix}umtd_events WHERE post_id = %d",
-        $post_id
-    ) );
+	global $wpdb;
+	return $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT id FROM {$wpdb->prefix}umtd_events WHERE post_id = %d",
+			$post_id
+		)
+	);
 }
 
 /**
@@ -369,11 +397,11 @@ function umtd_get_event_id( $post_id ) {
  * @return string
  */
 function umtd_format_date( $ymd, $format = 'j F Y' ) {
-    if ( ! $ymd ) {
-        return '';
-    }
-    $dt = DateTime::createFromFormat( 'Ymd', $ymd );
-    return ( $dt && $dt->format( 'Ymd' ) === $ymd ) ? $dt->format( $format ) : $ymd;
+	if ( ! $ymd ) {
+		return '';
+	}
+	$dt = DateTime::createFromFormat( 'Ymd', $ymd );
+	return ( $dt && $dt->format( 'Ymd' ) === $ymd ) ? $dt->format( $format ) : $ymd;
 }
 
 /**
@@ -397,112 +425,114 @@ function umtd_format_date( $ymd, $format = 'j F Y' ) {
  * @return array
  */
 function umtd_get_work( $post_id ) {
-    global $wpdb;
+	global $wpdb;
 
-    $work_type_terms = get_the_terms( $post_id, 'umtd_work_type' );
-    $work_type_slug  = ( $work_type_terms && ! is_wp_error( $work_type_terms ) )
-        ? $work_type_terms[0]->slug
-        : null;
+	$work_type_terms = get_the_terms( $post_id, 'umtd_work_type' );
+	$work_type_slug  = ( $work_type_terms && ! is_wp_error( $work_type_terms ) )
+		? $work_type_terms[0]->slug
+		: null;
 
-    $medium_terms = get_the_terms( $post_id, 'umtd_medium' );
+	$medium_terms = get_the_terms( $post_id, 'umtd_medium' );
 
-    $date_earliest = umtd_get_field( 'date_earliest', $post_id );
-    $date_latest   = umtd_get_field( 'date_latest',   $post_id );
+	$date_earliest = umtd_get_field( 'date_earliest', $post_id );
+	$date_latest   = umtd_get_field( 'date_latest', $post_id );
 
-    // Base fields — present on all work types.
-    $data = array(
+	// Base fields — present on all work types.
+	$data = array(
 
-        // WordPress core
-        'title'         => get_the_title( $post_id ),
-        'permalink'     => get_permalink( $post_id ),
-        'thumbnail_id'  => get_post_thumbnail_id( $post_id ),
+		// WordPress core
+		'title'                   => get_the_title( $post_id ),
+		'permalink'               => get_permalink( $post_id ),
+		'thumbnail_id'            => get_post_thumbnail_id( $post_id ),
 
-        // Taxonomy
-        'work_type'      => $work_type_terms ?: array(),
-        'work_type_slug' => $work_type_slug,
-        'medium'         => ( $medium_terms && ! is_wp_error( $medium_terms ) ) ? $medium_terms : array(),
+		// Taxonomy
+		'work_type'               => $work_type_terms ?: array(),
+		'work_type_slug'          => $work_type_slug,
+		'medium'                  => ( $medium_terms && ! is_wp_error( $medium_terms ) ) ? $medium_terms : array(),
 
-        // Dates
-        'date_display'            => umtd_get_field( 'date_display',  $post_id ),
-        'date_earliest'           => $date_earliest,
-        'date_earliest_formatted' => umtd_format_date( $date_earliest ),
-        'date_latest'             => $date_latest,
-        'date_latest_formatted'   => umtd_format_date( $date_latest ),
+		// Dates
+		'date_display'            => umtd_get_field( 'date_display', $post_id ),
+		'date_earliest'           => $date_earliest,
+		'date_earliest_formatted' => umtd_format_date( $date_earliest ),
+		'date_latest'             => $date_latest,
+		'date_latest_formatted'   => umtd_format_date( $date_latest ),
 
-        // Physical description
-        'accession_number' => umtd_get_field( 'accession_number', $post_id ),
-        'dimensions_h'     => umtd_get_field( 'dimensions_h',     $post_id ),
-        'dimensions_w'     => umtd_get_field( 'dimensions_w',     $post_id ),
-        'dimensions_d'     => get_field( 'dimensions_d',          $post_id ),
-        'dimensions_unit'  => umtd_get_field( 'dimensions_unit',  $post_id ),
+		// Physical description
+		'accession_number'        => umtd_get_field( 'accession_number', $post_id ),
+		'dimensions_h'            => umtd_get_field( 'dimensions_h', $post_id ),
+		'dimensions_w'            => umtd_get_field( 'dimensions_w', $post_id ),
+		'dimensions_d'            => get_field( 'dimensions_d', $post_id ),
+		'dimensions_unit'         => umtd_get_field( 'dimensions_unit', $post_id ),
 
-        // Description
-        'description' => umtd_get_field( 'description', $post_id ),
+		// Description
+		'description'             => umtd_get_field( 'description', $post_id ),
 
-        // Relations
-        'related_works' => get_field( 'related_works', $post_id ) ?: array(),
-        'media'         => umtd_get_work_media( $post_id ),
-    );
+		// Relations
+		'related_works'           => get_field( 'related_works', $post_id ) ?: array(),
+		'media'                   => umtd_get_work_media( $post_id ),
+	);
 
-    // Per-type extension fields — only load the block that matches.
+	// Per-type extension fields — only load the block that matches.
 	$visual_types = array( 'paintings', 'drawings', 'sculptures', 'photographs', 'installations' );
 	$print_types  = array( 'prints', 'photographs' );
 	$film_types   = array( 'films', 'videos' );
 	$biblio_types = array( 'books', 'monographs', 'articles', 'artist-books' );
 
-    if ( $work_type_slug && in_array( $work_type_slug, $visual_types, true ) ) {
-        $data['support']            = get_field( 'support',            $post_id );
-        $data['inscription']        = get_field( 'inscription',        $post_id );
-        $data['style_period']       = get_field( 'style_period',       $post_id );
-        $data['catalogue_raisonne'] = get_field( 'catalogue_raisonne', $post_id );
-        $data['current_location']   = get_field( 'current_location',   $post_id );
-    }
+	if ( $work_type_slug && in_array( $work_type_slug, $visual_types, true ) ) {
+		$data['support']            = get_field( 'support', $post_id );
+		$data['inscription']        = get_field( 'inscription', $post_id );
+		$data['style_period']       = get_field( 'style_period', $post_id );
+		$data['catalogue_raisonne'] = get_field( 'catalogue_raisonne', $post_id );
+		$data['current_location']   = get_field( 'current_location', $post_id );
+	}
 
-    if ( $work_type_slug && in_array( $work_type_slug, $print_types, true ) ) {
-        $data['edition_size']   = get_field( 'edition_size',   $post_id );
-        $data['printer_copies'] = get_field( 'printer_copies', $post_id );
-        $data['print_state']    = get_field( 'print_state',    $post_id );
-    }
+	if ( $work_type_slug && in_array( $work_type_slug, $print_types, true ) ) {
+		$data['edition_size']   = get_field( 'edition_size', $post_id );
+		$data['printer_copies'] = get_field( 'printer_copies', $post_id );
+		$data['print_state']    = get_field( 'print_state', $post_id );
+	}
 
-    if ( $work_type_slug && in_array( $work_type_slug, $film_types, true ) ) {
-        $film = $wpdb->get_row( $wpdb->prepare(
-            "SELECT wf.runtime, wf.film_format, wf.language, wf.isan, wf.country_of_origin
+	if ( $work_type_slug && in_array( $work_type_slug, $film_types, true ) ) {
+		$film                      = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT wf.runtime, wf.film_format, wf.language, wf.isan, wf.country_of_origin
              FROM {$wpdb->prefix}umtd_works w
              LEFT JOIN {$wpdb->prefix}umtd_works_film wf ON wf.work_id = w.id
              WHERE w.post_id = %d",
-            $post_id
-        ) );
-        $data['runtime']           = $film->runtime           ?? null;
-        $data['film_format']       = $film->film_format       ?? null;
-        $data['language']          = $film->language          ?? null;
-        $data['isan']              = $film->isan              ?? null;
-        $data['country_of_origin'] = $film->country_of_origin ?? null;
-    }
+				$post_id
+			)
+		);
+		$data['runtime']           = $film->runtime ?? null;
+		$data['film_format']       = $film->film_format ?? null;
+		$data['language']          = $film->language ?? null;
+		$data['isan']              = $film->isan ?? null;
+		$data['country_of_origin'] = $film->country_of_origin ?? null;
+	}
 
-    if ( $work_type_slug && in_array( $work_type_slug, $biblio_types, true ) ) {
-        $data['isbn']                = get_field( 'isbn',                $post_id );
-        $data['issn']                = get_field( 'issn',                $post_id );
-        $data['doi']                 = get_field( 'doi',                 $post_id );
-        $data['place_of_publication'] = get_field( 'place_of_publication', $post_id );
-        $data['edition_number']      = get_field( 'edition_number',      $post_id );
-        $data['page_count']          = get_field( 'page_count',          $post_id );
-        $data['journal_title']       = get_field( 'journal_title',       $post_id );
-        $data['volume']              = get_field( 'volume',              $post_id );
-        $data['issue']               = get_field( 'issue',               $post_id );
-        $data['page_range']          = get_field( 'page_range',          $post_id );
-    }
+	if ( $work_type_slug && in_array( $work_type_slug, $biblio_types, true ) ) {
+		$data['isbn']                 = get_field( 'isbn', $post_id );
+		$data['issn']                 = get_field( 'issn', $post_id );
+		$data['doi']                  = get_field( 'doi', $post_id );
+		$data['place_of_publication'] = get_field( 'place_of_publication', $post_id );
+		$data['edition_number']       = get_field( 'edition_number', $post_id );
+		$data['page_count']           = get_field( 'page_count', $post_id );
+		$data['journal_title']        = get_field( 'journal_title', $post_id );
+		$data['volume']               = get_field( 'volume', $post_id );
+		$data['issue']                = get_field( 'issue', $post_id );
+		$data['page_range']           = get_field( 'page_range', $post_id );
+	}
 
-    if ( 'listings' === $work_type_slug ) {
-        $data['listing_address'] = get_field( 'listing_address', $post_id );
-        $data['tenure_type']     = get_field( 'tenure_type',     $post_id );
-        $data['listing_status']  = get_field( 'listing_status',  $post_id );
-        $data['floor_area']      = get_field( 'floor_area',      $post_id );
-        $data['floor_area_unit'] = get_field( 'floor_area_unit', $post_id );
-        $data['rooms']           = get_field( 'rooms',           $post_id );
-        $data['bathrooms']       = get_field( 'bathrooms',       $post_id );
-    }
+	if ( 'listings' === $work_type_slug ) {
+		$data['listing_address'] = get_field( 'listing_address', $post_id );
+		$data['tenure_type']     = get_field( 'tenure_type', $post_id );
+		$data['listing_status']  = get_field( 'listing_status', $post_id );
+		$data['floor_area']      = get_field( 'floor_area', $post_id );
+		$data['floor_area_unit'] = get_field( 'floor_area_unit', $post_id );
+		$data['rooms']           = get_field( 'rooms', $post_id );
+		$data['bathrooms']       = get_field( 'bathrooms', $post_id );
+	}
 
-    return $data;
+	return $data;
 }
 
 /**
@@ -516,49 +546,49 @@ function umtd_get_work( $post_id ) {
  * @return array
  */
 function umtd_get_agent( $post_id ) {
-    $birth_date      = umtd_get_field( 'birth_date',      $post_id );
-    $death_date      = umtd_get_field( 'death_date',      $post_id );
-    $founding_date   = umtd_get_field( 'founding_date',   $post_id );
-    $dissolution_date= umtd_get_field( 'dissolution_date',$post_id );
+	$birth_date       = umtd_get_field( 'birth_date', $post_id );
+	$death_date       = umtd_get_field( 'death_date', $post_id );
+	$founding_date    = umtd_get_field( 'founding_date', $post_id );
+	$dissolution_date = umtd_get_field( 'dissolution_date', $post_id );
 
-    return array(
+	return array(
 
-        // WordPress core
-        'permalink'    => get_permalink( $post_id ),
-        'thumbnail_id' => get_post_thumbnail_id( $post_id ),
+		// WordPress core
+		'permalink'                  => get_permalink( $post_id ),
+		'thumbnail_id'               => get_post_thumbnail_id( $post_id ),
 
-        // Display name — always use this for output
-        'name_display' => umtd_get_field( 'name_display', $post_id ),
-        'name_first'   => umtd_get_field( 'name_first',   $post_id ),
-        'name_last'    => umtd_get_field( 'name_last',    $post_id ),
+		// Display name — always use this for output
+		'name_display'               => umtd_get_field( 'name_display', $post_id ),
+		'name_first'                 => umtd_get_field( 'name_first', $post_id ),
+		'name_last'                  => umtd_get_field( 'name_last', $post_id ),
 
-        // Type
-        'agent_type' => umtd_get_field( 'agent_type', $post_id ),
+		// Type
+		'agent_type'                 => umtd_get_field( 'agent_type', $post_id ),
 
-        // Person dates
-        'birth_date'            => $birth_date,
-        'birth_date_formatted'  => umtd_format_date( $birth_date ),
-        'death_date'            => $death_date,
-        'death_date_formatted'  => umtd_format_date( $death_date ),
+		// Person dates
+		'birth_date'                 => $birth_date,
+		'birth_date_formatted'       => umtd_format_date( $birth_date ),
+		'death_date'                 => $death_date,
+		'death_date_formatted'       => umtd_format_date( $death_date ),
 
-        // Organization dates
-        'founding_date'             => $founding_date,
-        'founding_date_formatted'   => umtd_format_date( $founding_date ),
-        'dissolution_date'          => $dissolution_date,
-        'dissolution_date_formatted'=> umtd_format_date( $dissolution_date ),
+		// Organization dates
+		'founding_date'              => $founding_date,
+		'founding_date_formatted'    => umtd_format_date( $founding_date ),
+		'dissolution_date'           => $dissolution_date,
+		'dissolution_date_formatted' => umtd_format_date( $dissolution_date ),
 
-        // Identifiers and contact
-        'wikidata_id' => umtd_get_field( 'wikidata_id', $post_id ),
-        'ulan_id'     => umtd_get_field( 'ulan_id',     $post_id ),
-        'website'     => umtd_get_field( 'website',     $post_id ),
+		// Identifiers and contact
+		'wikidata_id'                => umtd_get_field( 'wikidata_id', $post_id ),
+		'ulan_id'                    => umtd_get_field( 'ulan_id', $post_id ),
+		'website'                    => umtd_get_field( 'website', $post_id ),
 
-        // Still in postmeta
-        'biography'    => get_field( 'biography',    $post_id ),
-        'country'      => get_field( 'country',      $post_id ),
-        'gender'       => get_field( 'gender',       $post_id ),
-        'org_location' => get_field( 'org_location', $post_id ),
-        'parent_org'   => get_field( 'parent_org',   $post_id ),
-    );
+		// Still in postmeta
+		'biography'                  => get_field( 'biography', $post_id ),
+		'country'                    => get_field( 'country', $post_id ),
+		'gender'                     => get_field( 'gender', $post_id ),
+		'org_location'               => get_field( 'org_location', $post_id ),
+		'parent_org'                 => get_field( 'parent_org', $post_id ),
+	);
 }
 
 /**
@@ -571,21 +601,23 @@ function umtd_get_agent( $post_id ) {
  * @return int[] Array of work post IDs.
  */
 function umtd_get_agent_works( $post_id ) {
-    global $wpdb;
+	global $wpdb;
 
-    $agent_id = umtd_get_agent_id( $post_id );
-    if ( ! $agent_id ) {
-        return array();
-    }
+	$agent_id = umtd_get_agent_id( $post_id );
+	if ( ! $agent_id ) {
+		return array();
+	}
 
-    return $wpdb->get_col( $wpdb->prepare(
-        "SELECT w.post_id
+	return $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT w.post_id
          FROM {$wpdb->prefix}umtd_work_agents wa
          JOIN {$wpdb->prefix}umtd_works w ON w.id = wa.work_id
          WHERE wa.agent_id = %d
          ORDER BY wa.sort_order ASC",
-        $agent_id
-    ) );
+			$agent_id
+		)
+	);
 }
 
 /**
@@ -598,21 +630,23 @@ function umtd_get_agent_works( $post_id ) {
  * @return int[] Array of event post IDs.
  */
 function umtd_get_agent_events( $post_id ) {
-    global $wpdb;
+	global $wpdb;
 
-    $agent_id = umtd_get_agent_id( $post_id );
-    if ( ! $agent_id ) {
-        return array();
-    }
+	$agent_id = umtd_get_agent_id( $post_id );
+	if ( ! $agent_id ) {
+		return array();
+	}
 
-    return $wpdb->get_col( $wpdb->prepare(
-        "SELECT e.post_id
+	return $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT e.post_id
          FROM {$wpdb->prefix}umtd_event_agents ea
          JOIN {$wpdb->prefix}umtd_events e ON e.id = ea.event_id
          WHERE ea.agent_id = %d
          ORDER BY e.start_date DESC",
-        $agent_id
-    ) );
+			$agent_id
+		)
+	);
 }
 
 /**
@@ -627,35 +661,35 @@ function umtd_get_agent_events( $post_id ) {
  * @return array
  */
 function umtd_get_event( $post_id ) {
-    $start_date = umtd_get_field( 'start_date', $post_id );
-    $end_date   = umtd_get_field( 'end_date',   $post_id );
+	$start_date = umtd_get_field( 'start_date', $post_id );
+	$end_date   = umtd_get_field( 'end_date', $post_id );
 
-    $event_type_term = get_field( 'event_type', $post_id );
+	$event_type_term = get_field( 'event_type', $post_id );
 
-    return array(
+	return array(
 
-        // WordPress core
-        'title'        => get_the_title( $post_id ),
-        'permalink'    => get_permalink( $post_id ),
-        'thumbnail_id' => get_post_thumbnail_id( $post_id ),
+		// WordPress core
+		'title'                => get_the_title( $post_id ),
+		'permalink'            => get_permalink( $post_id ),
+		'thumbnail_id'         => get_post_thumbnail_id( $post_id ),
 
-        // Dates
-        'start_date'           => $start_date,
-        'start_date_formatted' => umtd_format_date( $start_date ),
-        'end_date'             => $end_date,
-        'end_date_formatted'   => umtd_format_date( $end_date ),
+		// Dates
+		'start_date'           => $start_date,
+		'start_date_formatted' => umtd_format_date( $start_date ),
+		'end_date'             => $end_date,
+		'end_date_formatted'   => umtd_format_date( $end_date ),
 
-        // Type — WP_Term object; use ['event_type']->name for display
-        'event_type'      => $event_type_term,
-        'event_type_name' => $event_type_term ? $event_type_term->name : null,
+		// Type — WP_Term object; use ['event_type']->name for display
+		'event_type'           => $event_type_term,
+		'event_type_name'      => $event_type_term ? $event_type_term->name : null,
 
-        // Scalar fields
-        'event_link'  => umtd_get_field( 'event_link',  $post_id ),
-        'description' => umtd_get_field( 'description', $post_id ),
+		// Scalar fields
+		'event_link'           => umtd_get_field( 'event_link', $post_id ),
+		'description'          => umtd_get_field( 'description', $post_id ),
 
-        // Location — WP_Post object (venue agent); still in postmeta
-        'location' => get_field( 'location', $post_id ),
-    );
+		// Location — WP_Post object (venue agent); still in postmeta
+		'location'             => get_field( 'location', $post_id ),
+	);
 }
 
 /**
@@ -672,18 +706,19 @@ function umtd_get_event( $post_id ) {
  * @return int[]                 Array of agent WordPress post IDs.
  */
 function umtd_get_agents_by_work_type( $type_slug, $role_slug = null ) {
-    global $wpdb;
+	global $wpdb;
 
-    $role_join  = '';
-    $role_where = '';
+	$role_join  = '';
+	$role_where = '';
 
-    if ( $role_slug ) {
-        $role_join  = "JOIN {$wpdb->prefix}umtd_roles r ON r.id = wa.role_id";
-        $role_where = $wpdb->prepare( "AND r.slug = %s", $role_slug );
-    }
+	if ( $role_slug ) {
+		$role_join  = "JOIN {$wpdb->prefix}umtd_roles r ON r.id = wa.role_id";
+		$role_where = $wpdb->prepare( 'AND r.slug = %s', $role_slug );
+	}
 
-    return $wpdb->get_col( $wpdb->prepare(
-        "SELECT DISTINCT a.post_id
+	return $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT DISTINCT a.post_id
          FROM {$wpdb->prefix}umtd_work_agents wa
          JOIN {$wpdb->prefix}umtd_agents a ON a.id = wa.agent_id
          JOIN {$wpdb->prefix}umtd_works  w ON w.id = wa.work_id
@@ -694,8 +729,9 @@ function umtd_get_agents_by_work_type( $type_slug, $role_slug = null ) {
          WHERE t.slug = %s
            AND tt.taxonomy = 'umtd_work_type'
            $role_where",
-        $type_slug
-    ) );
+			$type_slug
+		)
+	);
 }
 
 /**
@@ -714,19 +750,20 @@ function umtd_get_agents_by_work_type( $type_slug, $role_slug = null ) {
  * @return array Array of objects with post_id and name_display.
  */
 function umtd_search_agents( $term, $limit = 20 ) {
-    global $wpdb;
+	global $wpdb;
 
-    $term  = trim( $term );
-    $limit = absint( $limit );
+	$term  = trim( $term );
+	$limit = absint( $limit );
 
-    if ( empty( $term ) || $limit < 1 ) {
-        return array();
-    }
+	if ( empty( $term ) || $limit < 1 ) {
+		return array();
+	}
 
-    $like = '%' . $wpdb->esc_like( $term ) . '%';
+	$like = '%' . $wpdb->esc_like( $term ) . '%';
 
-    return $wpdb->get_results( $wpdb->prepare(
-        "SELECT DISTINCT
+	return $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT DISTINCT
             a.post_id,
             a.name_display
          FROM {$wpdb->prefix}umtd_agents a
@@ -739,9 +776,10 @@ function umtd_search_agents( $term, $limit = 20 ) {
            )
          ORDER BY a.name_display ASC
          LIMIT %d",
-        $like,
-        $like,
-        $like,
-        $limit
-    ) );
+			$like,
+			$like,
+			$like,
+			$limit
+		)
+	);
 }

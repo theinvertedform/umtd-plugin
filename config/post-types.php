@@ -27,7 +27,7 @@ return array(
 		'has_archive' => false, // Prevents URL conflict with the /events/ WordPress page.
 	),
 
-	'umtd_works' => array(
+	'umtd_works'  => array(
 		'enabled'  => true,
 		'plural'   => 'Works',
 		'singular' => 'Work',

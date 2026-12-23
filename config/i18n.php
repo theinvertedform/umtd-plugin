@@ -27,22 +27,22 @@ return array(
 	'default_lang' => 'en',
 	'languages'    => array( 'en' ), // Child plugin overrides via umtd_i18n filter.
 
-	'slugs' => array(
+	'slugs'        => array(
 
 		// CPTs
-		'umtd_works'  => array(
+		'umtd_works'      => array(
 			'en' => 'works',
 			'fr' => 'oeuvres',
 			'es' => 'obras',
 			'de' => 'werke',
 		),
-		'umtd_agents' => array(
+		'umtd_agents'     => array(
 			'en' => 'agents',
 			'fr' => 'agents',
 			'es' => 'agentes',
 			'de' => 'akteure',
 		),
-		'umtd_events' => array(
+		'umtd_events'     => array(
 			'en' => 'events',
 			'fr' => 'evenements',
 			'es' => 'eventos',
@@ -50,7 +50,7 @@ return array(
 		),
 
 		// Taxonomies
-		'umtd_work_type' => array(
+		'umtd_work_type'  => array(
 			'en' => 'work-type',
 			'fr' => 'type-oeuvre',
 			'es' => 'tipo-obra',
@@ -64,7 +64,7 @@ return array(
 			'de' => 'veranstaltungstyp',
 		),
 
-		'umtd_medium' => array(
+		'umtd_medium'     => array(
 			'en' => 'medium',
 			'fr' => 'technique',
 			'es' => 'tecnica',

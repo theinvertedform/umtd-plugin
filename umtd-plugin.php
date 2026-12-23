@@ -9,7 +9,7 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
 /**
@@ -36,9 +36,12 @@ add_action( 'init', 'umtd_register_taxonomies' );
  * (e.g., umtd-fr_FR.mo). WordPress automatically loads the appropriate file
  * based on the site's configured language.
  */
-add_action( 'init', function() {
-    load_plugin_textdomain( 'umtd', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-} );
+add_action(
+	'init',
+	function () {
+		load_plugin_textdomain( 'umtd', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	}
+);
 
 /**
  * Load i18n config and apply umtd_i18n filter.
@@ -65,7 +68,7 @@ add_filter( 'umtd_cpt_archives_enabled', '__return_true' );
  * @return bool
  */
 function umtd_cpt_archives_enabled() {
-    return apply_filters( 'umtd_cpt_archives_enabled', true );
+	return apply_filters( 'umtd_cpt_archives_enabled', true );
 }
 
 /**
@@ -112,9 +115,9 @@ function umtd_register_post_types() {
 		$base_slug = isset( $i18n['slugs'][ $type ][ $default_lang ] )
 			? $i18n['slugs'][ $type ][ $default_lang ]
 			: $type;
-		$slug = count( $i18n['languages'] ) > 1
+		$slug      = count( $i18n['languages'] ) > 1
 			? $default_lang . '/' . $base_slug
-	    	: $base_slug;
+			: $base_slug;
 
 		// has_archive must match the prefixed slug to generate the correct archive URL.
 		// If explicitly false in config (e.g. umtd_events), preserve that.
@@ -123,11 +126,11 @@ function umtd_register_post_types() {
 
 		// Allow child plugins to disable archives globally
 		if ( ! umtd_cpt_archives_enabled() ) {
-		    $has_archive = false;
+			$has_archive = false;
 		}
 
 		if ( true === $has_archive ) {
-		    $has_archive = $slug;
+			$has_archive = $slug;
 		}
 
 		$defaults = array(
@@ -148,7 +151,7 @@ function umtd_register_post_types() {
 
 		$computed = array(
 			'rewrite'      => array( 'slug' => $slug ),
-			'supports'     => isset( $args['supports'] )     ? $args['supports']     : array( 'title' ),
+			'supports'     => isset( $args['supports'] ) ? $args['supports'] : array( 'title' ),
 			'show_in_menu' => isset( $args['show_in_menu'] ) ? $args['show_in_menu'] : true,
 		);
 
@@ -216,7 +219,7 @@ function umtd_register_taxonomies() {
 			: $base_slug;
 
 		$taxonomy_args = array(
-			'labels' => array(
+			'labels'            => array(
 				'name'          => $args['plural'],
 				'singular_name' => $args['singular'],
 				'add_new_item'  => sprintf( __( 'Add New %s', 'umtd' ), $args['singular'] ),
@@ -266,13 +269,13 @@ function umtd_register_taxonomies() {
  * @global wpdb $wpdb
  */
 function umtd_register_tables() {
-    global $wpdb;
-    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-    $charset     = $wpdb->get_charset_collate();
-    $definitions = apply_filters( 'umtd_schema_tables', require UMTD_PATH . 'config/tables.php' );
-    foreach ( $definitions as $sql ) {
-        dbDelta( $sql );
-    }
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$charset     = $wpdb->get_charset_collate();
+	$definitions = apply_filters( 'umtd_schema_tables', require UMTD_PATH . 'config/tables.php' );
+	foreach ( $definitions as $sql ) {
+		dbDelta( $sql );
+	}
 }
 add_action( 'plugins_loaded', 'umtd_register_tables' );
 
@@ -297,19 +300,23 @@ add_action( 'plugins_loaded', 'umtd_register_tables' );
  */
 
 function umtd_seed_roles() {
-    global $wpdb;
-    $table = $wpdb->prefix . 'umtd_roles';
-    $roles = apply_filters( 'umtd_roles', require UMTD_PATH . 'config/roles.php' );
+	global $wpdb;
+	$table = $wpdb->prefix . 'umtd_roles';
+	$roles = apply_filters( 'umtd_roles', require UMTD_PATH . 'config/roles.php' );
 
-    foreach ( $roles as $slug => $labels ) {
-        if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table WHERE slug = %s", $slug ) ) ) {
-            $wpdb->insert( $table, array(
-                'slug'     => $slug,
-                'label_en' => $labels['en'],
-                'label_fr' => $labels['fr'] ?? null,
-            ), array( '%s', '%s', '%s' ) );
-        }
-    }
+	foreach ( $roles as $slug => $labels ) {
+		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table WHERE slug = %s", $slug ) ) ) {
+			$wpdb->insert(
+				$table,
+				array(
+					'slug'     => $slug,
+					'label_en' => $labels['en'],
+					'label_fr' => $labels['fr'] ?? null,
+				),
+				array( '%s', '%s', '%s' )
+			);
+		}
+	}
 }
 
 /**
@@ -332,19 +339,23 @@ function umtd_seed_roles() {
  * @see umtd_register_tables()
  */
 function umtd_seed_view_types() {
-    global $wpdb;
-    $table = $wpdb->prefix . 'umtd_view_types';
-    $view_types = apply_filters( 'umtd_view_types', require UMTD_PATH . 'config/view-types.php' );
+	global $wpdb;
+	$table      = $wpdb->prefix . 'umtd_view_types';
+	$view_types = apply_filters( 'umtd_view_types', require UMTD_PATH . 'config/view-types.php' );
 
-    foreach ( $view_types as $slug => $labels ) {
-        if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table WHERE slug = %s", $slug ) ) ) {
-            $wpdb->insert( $table, array(
-                'slug'     => $slug,
-                'label_en' => $labels['en'],
-                'label_fr' => $labels['fr'] ?? null,
-            ), array( '%s', '%s', '%s' ) );
-        }
-    }
+	foreach ( $view_types as $slug => $labels ) {
+		if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $table WHERE slug = %s", $slug ) ) ) {
+			$wpdb->insert(
+				$table,
+				array(
+					'slug'     => $slug,
+					'label_en' => $labels['en'],
+					'label_fr' => $labels['fr'] ?? null,
+				),
+				array( '%s', '%s', '%s' )
+			);
+		}
+	}
 }
 
 /**
@@ -364,13 +375,13 @@ function umtd_seed_view_types() {
 register_activation_hook( __FILE__, 'umtd_activate' );
 
 function umtd_activate() {
-    umtd_register_post_types();
+	umtd_register_post_types();
 	umtd_register_taxonomies();
 	umtd_register_tables();
 	umtd_seed_terms();
 	umtd_seed_roles();
 	umtd_seed_view_types();
-    flush_rewrite_rules();
+	flush_rewrite_rules();
 }
 
 /**
@@ -386,17 +397,17 @@ function umtd_activate() {
  * @see config/terms.php
  */
 function umtd_seed_terms() {
-    $vocabularies = require UMTD_PATH . 'config/terms.php';
-    foreach ( $vocabularies as $taxonomy => $terms ) {
-        foreach ( $terms as $aat_id => $name ) {
-            if ( ! term_exists( $name, $taxonomy ) ) {
-                $result = wp_insert_term( $name, $taxonomy );
-                if ( ! is_wp_error( $result ) ) {
-                    add_term_meta( $result['term_id'], 'aat_id', $aat_id, true );
-                }
-            }
-        }
-    }
+	$vocabularies = require UMTD_PATH . 'config/terms.php';
+	foreach ( $vocabularies as $taxonomy => $terms ) {
+		foreach ( $terms as $aat_id => $name ) {
+			if ( ! term_exists( $name, $taxonomy ) ) {
+				$result = wp_insert_term( $name, $taxonomy );
+				if ( ! is_wp_error( $result ) ) {
+					add_term_meta( $result['term_id'], 'aat_id', $aat_id, true );
+				}
+			}
+		}
+	}
 }
 
 /**
@@ -415,10 +426,13 @@ function umtd_seed_terms() {
  * Field groups are loaded from JSON files, not the database, enabling version
  * control and preventing database bloat.
  */
-add_filter( 'acf/settings/load_json', function( $paths ) {
-    $paths[] = UMTD_PATH . 'acf-json';
-    return $paths;
-} );
+add_filter(
+	'acf/settings/load_json',
+	function ( $paths ) {
+		$paths[] = UMTD_PATH . 'acf-json';
+		return $paths;
+	}
+);
 
 //add_filter( 'acf/settings/save_json', function( $path ) {
 //    return UMTD_PATH . 'acf-json';
@@ -434,10 +448,13 @@ add_filter( 'acf/settings/load_json', function( $paths ) {
  * @see umtd_register_post_types()
  * @see umtd_register_taxonomies()
  */
-add_filter( 'query_vars', function( $vars ) {
-    $vars[] = 'lang';
-    return $vars;
-} );
+add_filter(
+	'query_vars',
+	function ( $vars ) {
+		$vars[] = 'lang';
+		return $vars;
+	}
+);
 
 // Schema.org JSON-LD output for umtd_works singles.
 // Events and agents schema not yet implemented. See ROADMAP.md — Stabilization.

@@ -31,7 +31,7 @@ return array(
 	// Vocabulary tables — no dependencies
 	// -------------------------------------------------------------------------
 
-	'umtd_roles' => "CREATE TABLE {$wpdb->prefix}umtd_roles (
+	'umtd_roles'               => "CREATE TABLE {$wpdb->prefix}umtd_roles (
 		id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 		slug        VARCHAR(100)    NOT NULL,
 		label_en    VARCHAR(255)    NOT NULL,
@@ -40,7 +40,7 @@ return array(
 		UNIQUE KEY slug (slug)
 	) $charset;",
 
-	'umtd_view_types' => "CREATE TABLE {$wpdb->prefix}umtd_view_types (
+	'umtd_view_types'          => "CREATE TABLE {$wpdb->prefix}umtd_view_types (
 		id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 		slug        VARCHAR(100)    NOT NULL,
 		label_en    VARCHAR(255)    NOT NULL,
@@ -53,7 +53,7 @@ return array(
 	// Entity tables — keyed to wp_posts.ID via post_id
 	// -------------------------------------------------------------------------
 
-	'umtd_works' => "CREATE TABLE {$wpdb->prefix}umtd_works (
+	'umtd_works'               => "CREATE TABLE {$wpdb->prefix}umtd_works (
 		id                  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 		post_id             BIGINT UNSIGNED NOT NULL,
 		accession_number    VARCHAR(100)    DEFAULT NULL,
@@ -73,7 +73,7 @@ return array(
 		KEY date_latest (date_latest),
 		KEY wikidata_id (wikidata_id)
 	) $charset;",
-	'umtd_agents' => "CREATE TABLE {$wpdb->prefix}umtd_agents (
+	'umtd_agents'              => "CREATE TABLE {$wpdb->prefix}umtd_agents (
 		id                  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 		post_id             BIGINT UNSIGNED NOT NULL,
 		agent_type          VARCHAR(20)     NOT NULL DEFAULT 'person',
@@ -96,7 +96,7 @@ return array(
 		KEY wikidata_id (wikidata_id)
 	) $charset;",
 
-	'umtd_works_film' => "CREATE TABLE {$wpdb->prefix}umtd_works_film (
+	'umtd_works_film'          => "CREATE TABLE {$wpdb->prefix}umtd_works_film (
 		work_id             BIGINT UNSIGNED NOT NULL,
 		runtime             INT UNSIGNED    DEFAULT NULL,
 		film_format         VARCHAR(100)    DEFAULT NULL,
@@ -125,7 +125,7 @@ return array(
 		UNIQUE KEY work_id (work_id)
 	) $charset;",
 
-	'umtd_events' => "CREATE TABLE {$wpdb->prefix}umtd_events (
+	'umtd_events'              => "CREATE TABLE {$wpdb->prefix}umtd_events (
 		id                      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 		post_id                 BIGINT UNSIGNED NOT NULL,
 		start_date              VARCHAR(8)      DEFAULT NULL,
@@ -145,7 +145,7 @@ return array(
 	// Junction tables — require entity tables and umtd_roles
 	// -------------------------------------------------------------------------
 
-	'umtd_work_agents' => "CREATE TABLE {$wpdb->prefix}umtd_work_agents (
+	'umtd_work_agents'         => "CREATE TABLE {$wpdb->prefix}umtd_work_agents (
 		work_id     BIGINT UNSIGNED NOT NULL,
 		agent_id    BIGINT UNSIGNED NOT NULL,
 		role_id     BIGINT UNSIGNED NOT NULL,
@@ -155,7 +155,7 @@ return array(
 		KEY role_id (role_id)
 	) $charset;",
 
-	'umtd_event_agents' => "CREATE TABLE {$wpdb->prefix}umtd_event_agents (
+	'umtd_event_agents'        => "CREATE TABLE {$wpdb->prefix}umtd_event_agents (
 		event_id    BIGINT UNSIGNED NOT NULL,
 		agent_id    BIGINT UNSIGNED NOT NULL,
 		role_id     BIGINT UNSIGNED NOT NULL,
@@ -163,13 +163,13 @@ return array(
 		KEY agent_id (agent_id)
 	) $charset;",
 
-	'umtd_event_works' => "CREATE TABLE {$wpdb->prefix}umtd_event_works (
+	'umtd_event_works'         => "CREATE TABLE {$wpdb->prefix}umtd_event_works (
 		event_id    BIGINT UNSIGNED NOT NULL,
 		work_id     BIGINT UNSIGNED NOT NULL,
 		PRIMARY KEY  (event_id, work_id)
 	) $charset;",
 
-	'umtd_work_media' => "CREATE TABLE {$wpdb->prefix}umtd_work_media (
+	'umtd_work_media'          => "CREATE TABLE {$wpdb->prefix}umtd_work_media (
 		work_id         BIGINT UNSIGNED NOT NULL,
 		attachment_id   BIGINT UNSIGNED NOT NULL,
 		view_type_id    BIGINT UNSIGNED DEFAULT NULL,
@@ -183,7 +183,7 @@ return array(
 	// Translation table
 	// -------------------------------------------------------------------------
 
-	'umtd_translations' => "CREATE TABLE {$wpdb->prefix}umtd_translations (
+	'umtd_translations'        => "CREATE TABLE {$wpdb->prefix}umtd_translations (
 		id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 		entity_type     VARCHAR(50)     NOT NULL,
 		entity_id       BIGINT UNSIGNED NOT NULL,
